@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+
+# Database
+instance/
+*.db
+*.sqlite
+
+# Logs
+*.log
+npm-debug.log*
+
+# Uploads (keep directory but ignore contents)
+backend/app/uploads/*
+!backend/app/uploads/.gitkeep
+
+# Truffle
+.secret
