@@ -1,0 +1,126 @@
+Blockchain-Based Organ Donation Management System
+
+Overview
+--------
+This project is a full-stack application designed to manage organ donation and transplantation using blockchain technology. It brings transparency, security, and trust to the organ donation process by leveraging the immutability and auditability of blockchain, while providing a robust hospital, donor, and patient management system.
+
+Project Structure
+-----------------
+- Backend: Python Flask application with SQLAlchemy ORM and integration with Ethereum smart contracts.
+- Frontend: React (with Vite) for a modern, responsive user interface.
+- Database: SQLite for development, PostgreSQL for production.
+- Blockchain: Ethereum smart contracts (Solidity) for tracking critical actions and ensuring data integrity.
+
+Key Features
+------------
+- Hospital Management System: Hospitals can register, log in, approve organ donations, match organs with patients, and manage transplantations.
+- Donor Registration and Management: Donors can register, provide medical details, submit organ donations, and track their donation status.
+- Patient Registration and Transplantation Requests: Patients can register, request organs, and track the status of their requests and matches.
+- Blockchain-based Organ Donation Tracking: All critical actions (donation, approval, matching, transplantation) are recorded on the Ethereum blockchain, ensuring transparency and preventing tampering.
+- Real-time Analytics and Reporting: The system provides up-to-date analytics for hospitals and administrators.
+- Blockchain Proof: Donors and patients can retrieve blockchain proofs for their donations and transplantations.
+
+User Types
+----------
+1. Donors: Register to donate organs, submit donations, manage their profile, and track donation status with blockchain verification.
+2. Patients: Register and request organs for transplantation, track request status, view matched donors, and verify transplantations on blockchain.
+3. Hospitals: Approve donors, match organs with compatible patients, manage transplantation processes, and oversee the entire workflow.
+
+Technology Stack
+----------------
+- Backend: Python, Flask, SQLAlchemy, Flask-JWT-Extended for authentication.
+- Frontend: React, Vite, Material-UI for UI components.
+- Database: SQLite (development), PostgreSQL (production).
+- Blockchain: Ethereum, Solidity smart contracts (OrganDonation.sol).
+- Other: Web3.py for blockchain interaction, bcrypt for password hashing.
+
+How It Works
+------------
+Backend
+~~~~~~~
+- Models: The backend defines models for Hospital, Donor, Patient, OrganDonation, TransplantationRequest, and Transplantation.
+- Routes: RESTful API endpoints for authentication, donor/patient/hospital management, organ donation, transplantation, and blockchain operations.
+- Blockchain Integration: Key actions (e.g., donor registration, organ donation, transplantation) are recorded on the Ethereum blockchain. The backend interacts with smart contracts using Web3.py.
+
+Frontend
+~~~~~~~~
+- User Interfaces: Separate interfaces for donors, patients, and hospitals. Includes registration, login, dashboards, and management screens.
+- Blockchain Status: Users can view blockchain transaction hashes for critical actions, providing transparency and auditability.
+
+Smart Contracts
+~~~~~~~~~~~~~~~
+- OrganDonation.sol: The Solidity contract records and verifies actions related to organ donation and transplantation. It includes:
+  - Donor and patient registration on blockchain
+  - Organ donation recording
+  - Hospital approval of donations
+  - Organ matching between donors and patients
+  - Transplantation recording
+  - All records are immutable and cannot be altered or deleted once written to the blockchain
+
+What Makes This System Unique?
+------------------------------
+- Complete Blockchain Integration: Unlike traditional organ donation systems, every critical action is permanently recorded on the blockchain, ensuring complete transparency and preventing fraud.
+- End-to-End Workflow: Covers the entire process from donor registration to transplantation completion, not just isolated transactions.
+- Multi-Role System: Supports multiple user types (donor, patient, hospital) with tailored workflows and permissions.
+- Blockchain for Medical Integrity: Uses blockchain to ensure the integrity of life-critical medical actions, making fraud or tampering virtually impossible.
+- Transparency and Trust: All stakeholders (including patients and donors) can verify the status and history of their actions on the blockchain.
+- Hospital Verification: All donations must be approved by licensed hospitals before matching can occur.
+- Matching Algorithm: Hospitals can match donors with patients based on blood type, organ type, age, and medical compatibility.
+- Extensible: The architecture allows for future expansion, such as advanced analytics, reporting, and integration with national health registries.
+
+Components Used
+---------------
+- Python Flask: Backend API and business logic.
+- SQLAlchemy: ORM for database management.
+- SQLite/PostgreSQL: Relational database.
+- React + Vite: Frontend SPA.
+- Material-UI: UI components for modern, responsive design.
+- Solidity: Smart contract language for Ethereum.
+- Web3.py: Python library for blockchain interaction.
+- Flask-JWT-Extended: Secure JWT-based authentication.
+- bcrypt: Password hashing for security.
+
+Setup and Running
+-----------------
+Backend
+~~~~~~~
+1. cd backend
+2. python3 -m venv venv
+3. source venv/bin/activate (macOS/Linux) or venv\Scripts\activate (Windows)
+4. pip install -r requirements.txt
+5. python3 run.py (runs on http://localhost:5001)
+
+Frontend
+~~~~~~~~
+1. cd frontend
+2. npm install
+3. npm run dev (runs on http://localhost:5173)
+
+Blockchain
+~~~~~~~~~~
+1. Install and run Ganache on http://127.0.0.1:8545
+2. Compile and deploy OrganDonation.sol
+3. Set ORGAN_DONATION_CONTRACT_ADDRESS environment variable
+
+Workflow Example
+----------------
+1. Hospital registers on the platform
+2. Donor registers and submits organ donation information
+3. Hospital reviews and approves the donation (recorded on blockchain)
+4. Patient registers and submits transplantation request
+5. Hospital matches compatible donor organ with patient (recorded on blockchain)
+6. Transplantation is scheduled and performed
+7. Hospital updates transplantation status to completed (recorded on blockchain)
+8. Donor and patient can both verify the entire process on the blockchain
+
+Security and Privacy
+-------------------
+- All passwords are hashed using bcrypt
+- JWT tokens for secure authentication
+- Blockchain ensures immutability of critical records
+- Role-based access control prevents unauthorized actions
+- CORS protection for API security
+
+In summary:
+-----------
+This project is a comprehensive, real-world organ donation management system that leverages blockchain for transparency, security, and trust. It is built with modern web technologies and is designed to be extensible, secure, and user-friendly for all stakeholders in the organ donation ecosystem. Every critical action is permanently recorded on the blockchain, ensuring complete transparency and preventing fraud or tampering.

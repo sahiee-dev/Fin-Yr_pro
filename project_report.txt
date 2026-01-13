@@ -1,0 +1,276 @@
+================================================================================
+ORGANCHAIN - COMPLETE PROJECT REPORT
+Blockchain-Based Organ Donation Management System
+Final Year Project - Comprehensive Technical Documentation
+December 2024
+================================================================================
+
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+OrganChain is an enterprise-grade organ donation management platform that leverages 
+blockchain technology, machine learning, and modern web development to create a 
+transparent, secure, and efficient system for managing organ donations and 
+transplantations.
+
+KEY ACHIEVEMENTS:
+* Database Models: 7 models with 120+ columns
+* API Endpoints: 24+ RESTful endpoints
+* ML Models: 4 organ-specific models (83-98% accuracy)
+* Frontend: 11 pages, 19 components
+* Smart Contract: 358 lines of Solidity code
+* Clinical Features: 60+ lab values used for matching
+
+CORE CAPABILITIES:
+* Hospital-Specific Request Filtering: Donations and requests are visible only to 
+  the selected hospital.
+* Tab-Isolated Authentication: Use of sessionStorage ensures sessions do not 
+  cross-contaminate between browser tabs.
+* AI-Powered Organ Matching: Utilizes XGBoost for Kidney matching and Random 
+  Forest for Heart, Liver, and Lung matching.
+* OCR Lab Report Processing: Automated extraction of clinical values from uploaded 
+  lab reports using Tesseract OCR.
+* End-to-End Blockchain Recording: Immutable audit trail for all critical actions.
+
+--------------------------------------------------------------------------------
+2. SYSTEM ARCHITECTURE
+--------------------------------------------------------------------------------
+The system follows a modern 3-tier architecture:
+
+[Frontend (React + Vite)]
+   |
+   +-- Axios / REST API
+   |
+[Backend (Flask/Python)]
+   |
+   +-- Services (Encryption, IPFS, Email, Blockchain, OCR)
+   +-- AI/ML Predictor (Scikit-learn, XGBoost)
+   |
+[Data Layer]
+   +-- SQLite Database
+   +-- Ganache Ethereum Blockchain
+   +-- IPFS (Simulated Local Storage)
+
+REQUEST FLOW:
+1. User Authentication: JWT token stored in sessionStorage (Tab-isolated).
+2. API Requests: Flask endpoints validate JWT.
+3. Data Processing: SQLAlchemy ORM handles database operations.
+4. ML Scoring: Organ-specific models compute compatibility scores (0-100%).
+5. Blockchain Recording: Web3.py records hash of critical transactions to Ethereum.
+6. Response: JSON response sent to frontend with blockchain verification hashes.
+
+--------------------------------------------------------------------------------
+3. DATABASE SCHEMA
+--------------------------------------------------------------------------------
+The system uses a relational database with the following key models:
+
+A. HOSPITAL MODEL
+   - Stores: Name, Email, License Number, Address, Specializations, Blockchain Address.
+   - Authentication: Bcrypt password hashing.
+
+B. DONOR MODEL (40+ Fields)
+   - Basic Info: Name, Address, Blood Group, Age, Contact.
+   - Physical: Height, Weight, BMI.
+   - Clinical Data: 
+     * CBC (Hemoglobin, WBC, Platelets)
+     * Kidney Function (Creatinine, BUN, eGFR)
+     * Liver Function (ALT, AST, Bilirubin)
+     * Cardiac Markers (Troponin, BNP)
+     * Pulmonary Function (FEV1, FVC)
+   - ML Fields: Organ Health Score, Medical Approval Status.
+
+C. PATIENT MODEL (40+ Fields)
+   - Similar clinical fields as Donor.
+   - Additional: Organ Type Needed, Urgency Level, Risk Index, Diagnosis.
+
+D. ORGAN DONATION MODEL
+   - Links Donor to Hospital.
+   - Tracks: Organ Type, Status (Pending -> Approved -> Matched), Blockchain Hash.
+   - Feature: Hospital-specific filtering (visible only to assigned hospital).
+
+E. TRANSPLANTATION REQUEST MODEL
+   - Links Patient to Hospital.
+   - Tracks: Organ Needed, Urgency, Matching Score, Status.
+
+F. TRANSPLANTATION MODEL
+   - Records the final procedure details.
+   - Links: Donor, Patient, and Hospital.
+   - Tracks: Status (Scheduled -> Completed), Blockchain Hash.
+
+G. LAB REPORT MODEL (OCR)
+   - Stores uploaded medical reports.
+   - Tracking: OCR extraction status, confidence score, verification status.
+   - Data: Extracted clinical values in JSON format.
+
+--------------------------------------------------------------------------------
+4. BACKEND IMPLEMENTATION
+--------------------------------------------------------------------------------
+Built with Python Flask 3.0.
+
+ROUTE MODULES:
+* auth.py: User registration/login, hospital listing.
+* hospital.py: Management of donations, patients, matching algorithm, analytics.
+* donor.py: Profile management, donation submission.
+* patient.py: Profile management, organ requests, viewing matches.
+* blockchain.py: Transaction verification, status checks.
+* lab_reports.py: File upload, OCR processing, data verification.
+
+KEY SERVICES:
+* Blockchain Service: Connects to Ganache, handles smart contract interactions.
+* Encryption Service: AES-256 for data at rest, RSA-2048 for digital signatures.
+* OCR Service: Extracts medical data from images/PDFs using Tesseract.
+* Email Service: Sends notifications for matches and approvals.
+* IPFS Service: Handles decentralized file storage (simulated).
+
+--------------------------------------------------------------------------------
+5. MACHINE LEARNING SYSTEM
+--------------------------------------------------------------------------------
+The AI matching engine uses trained models to predict transplant success probability.
+
+MODEL PERFORMANCE BENCHMARKS:
+* Kidney Model:
+  - Algorithm: XGBoost Classifier
+  - Training Data: Kaggle (1000+ real-world samples)
+  - Accuracy: 83.5%
+  - F1-Score: 90.5%
+  - Recall: 95.2%
+
+* Heart Model:
+  - Algorithm: Random Forest
+  - Training Data: UNOS Dataset
+  - Accuracy: 95.5%
+
+* Liver Model:
+  - Algorithm: Random Forest
+  - Training Data: UNOS Dataset
+  - Accuracy: 96.5%
+
+* Lung Model:
+  - Algorithm: Random Forest
+  - Training Data: UNOS Dataset
+  - Accuracy: 98.0%
+
+FEATURE ENGINEERING (60+ Features):
+* Compatibility: ABO Blood Match, Age Difference, Weight Difference, BMI Difference.
+* Clinical Indicators: Hemoglobin, Creatinine, Bilirubin, Troponin, etc.
+* Derived Metrics: Age Ratio, Weight Ratio, Risk Index.
+
+PREDICTION PIPELINE:
+1. Hard Filter: Checks Blood Group Compatibility (ABO).
+2. Feature Extraction: Computes 60+ comparison features between donor and patient.
+3. Prediction: Loads organ-specific model to predict success probability.
+4. Explainability: Generates a reasoning report for medical staff.
+
+--------------------------------------------------------------------------------
+6. BLOCKCHAIN INTEGRATION
+--------------------------------------------------------------------------------
+Smart contracts ensure transparency and immutability.
+
+SMART CONTRACT: OrganDonation.sol (Solidity 0.8.0)
+* Lines of Code: ~358
+* Structures: DonorRecord, OrganDonationRecord, TransplantationRecord.
+
+KEY FUNCTIONS:
+* registerDonor(): Records donor identity on-chain.
+* recordDonation(): Logs donation intent with timestamp.
+* approveDonation(): Hospital verifies and approves donation.
+* recordTransplantation(): Links donor and patient on-chain.
+* Immutable Events: All actions emit events for audit trails.
+
+INTEGRATION:
+* Library: Web3.py
+* Network: Ganache (Local Ethereum Testnet)
+* Features: Transaction Hash storage, 6-block confirmation requirement.
+
+--------------------------------------------------------------------------------
+7. FRONTEND IMPLEMENTATION
+--------------------------------------------------------------------------------
+Built with React 18 and Vite.
+
+PAGES (11 Files):
+* Dashboards: Hospital, Donor, and Patient specific dashboards.
+* Transaction Log: Live view of blockchain activities.
+* Authentication: Login/Register flows with multi-step forms.
+* Home: Landing page.
+
+KEY COMPONENTS:
+* Glass UI: Custom "Glassmorphism" design system (Cards, Buttons, Inputs).
+* LabReportUpload: UI for uploading and verifying OCR medical reports.
+* BlockchainInfoPanel: Displays live connection status and gas fees.
+* ComplianceBadges: Visual indicators for HIPAA/GDPR compliance.
+
+AUTHENTICATION SECURITY:
+* Tab-Isolation: Uses sessionStorage instead of localStorage.
+  - Result: Multiple users can log in on different tabs without session conflict.
+* Dynamic Loading: Hospital lists and data fetch on-demand.
+
+--------------------------------------------------------------------------------
+8. SECURITY & COMPLIANCE
+--------------------------------------------------------------------------------
+* Data Encryption:
+  - At Rest: AES-256-CBC
+  - In Transit: HTTPS/TLS
+  - Passwords: Bcrypt (Salt + Hash)
+* Digital Signatures: RSA-2048 for transaction signing.
+* Access Control: Role-Based Access Control (RBAC) via JWT.
+* Compliance Targets: Designed for HIPAA, GDPR, SOC 2 Type II, ISO 27001.
+
+--------------------------------------------------------------------------------
+9. API REFERENCE SUMMARY
+--------------------------------------------------------------------------------
+Total Endpoints: 24+
+
+* Auth: Register/Login for all roles, Hospital listing.
+* Hospital: Analytics, Pending Approvals, Matches, Transplantations.
+* Donor: Profile, Donation History.
+* Patient: Profile, Request History, Matched Donors.
+* Lab Reports: Upload, Verify, Apply Data.
+
+--------------------------------------------------------------------------------
+10. VERIFICATION & TESTING
+--------------------------------------------------------------------------------
+TEST SUITE:
+* Framework: Pytest
+* Coverage: Auth, API, Encryption, IPFS, Blood Compatibility, ML Models.
+
+VERIFIED CHECKLIST:
+[x] Hospital Registration & Login
+[x] Donor Registration with OCR Lab Upload
+[x] Donation Submission (Hospital Selection Required)
+[x] Patient Requests
+[x] Hospital Data Isolation (Only assigned data visible)
+[x] AI Matching Scores & Explainability
+[x] Blockchain Transaction Verification
+[x] Tab-Isolated Sessions
+
+--------------------------------------------------------------------------------
+11. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+BACKEND:
+* Language: Python 3.9+
+* Framework: Flask 3.0
+* ORM: SQLAlchemy 2.0
+* Auth: Flask-JWT-Extended
+* ML: Scikit-learn, XGBoost
+* Blockchain: Web3.py
+* Encryption: Cryptography library
+* OCR: Tesseract
+
+FRONTEND:
+* Framework: React 18
+* Build Tool: Vite
+* UI Library: Material-UI 5
+* HTTP Client: Axios
+* Icons: Lucide React
+
+BLOCKCHAIN:
+* Language: Solidity 0.8.0
+* Framework: Truffle
+* Local Network: Ganache
+
+DATA:
+* Dev Database: SQLite
+* Storage: IPFS (Simulated)
+
+================================================================================
+END OF REPORT
+================================================================================
